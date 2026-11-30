@@ -26,6 +26,8 @@
 - Use Vitest for schema, validation, state, condition, renderer, DOM, and accessibility-oriented behavior.
 - Use Playwright for the built demo and GitHub Pages-style preview.
 - Keep tests deterministic and avoid testing implementation details when behavior is enough.
+- Run the unit suite once with coverage in CI. Keep the global coverage floors and existing reporters, and use `npm test` for fast local feedback.
+- Keep automated accessibility scans in the existing Playwright suite and retain keyboard and focus assertions.
 
 ## Accessibility Rules
 
@@ -61,6 +63,7 @@
 - Review dependency updates manually; do not add dependency bots or scheduled update workflows.
 - Keep npm, `packageManager`, and `package-lock.json` in sync; verify with `npm ci` before treating dependency work as complete.
 - Keep Pages verification and deployment separate: deployment must depend on the successful verification job, run only for pushes to the default branch, and use least-privilege Pages permissions.
+- Pin GitHub Actions to verified upstream commit SHAs with release comments. Review action changes manually, set job timeouts, and disable checkout credential persistence unless needed.
 - Run the consumer smoke test before any public release: `npm run test:consumer`.
 - Keep TypeScript and TypeDoc on an officially supported pairing. Do not rely on a passing build when TypeDoc's declared peer range excludes the TypeScript version.
 - Do not add matrix builds unless there is a demonstrated compatibility reason.

@@ -97,6 +97,8 @@ Before publishing:
 - Confirm the release creator has permission to create GitHub Releases and tags.
 - Confirm `main` is green before drafting the release.
 
+Use GitHub-managed CodeQL Default Setup for JavaScript/TypeScript and GitHub Actions when configuring code scanning. Verify the languages and first scan in GitHub. Review dependency security alerts and action or dependency changes manually.
+
 ## Why npm Trusted Publishing/OIDC
 
 The release workflow uses npm Trusted Publishing through GitHub Actions OIDC.
@@ -178,8 +180,8 @@ The workflow:
 
 1. checks out the repository
 2. sets up Node 24 and the npm registry
-3. installs with `npm ci`
-4. verifies tag/version/package metadata
+3. verifies tag/version/package metadata using the release tag supplied as a quoted environment value
+4. installs with `npm ci`
 5. runs typecheck
 6. runs lint
 7. runs unit tests
@@ -203,6 +205,10 @@ The npm package intentionally includes only:
 - `package.json` because npm always includes it
 
 It must not include source files, tests, demo, generated Pages output, coverage, Playwright reports, temporary consumer projects, or package tarballs.
+
+Run `npm run test:consumer` to build and install the tarball in a temporary project. The test checks the shipped declarations with TypeScript's Bundler resolution, imports the ESM entry and verifies the CSS and IIFE files. The current root declaration references a source CSS path absent from the tarball, so the fixture permits unresolved side-effect imports and checks the public CSS declaration and runtime paths directly. Once the distributed declaration is corrected, re-enable TypeScript's unresolved-side-effect-import check. Node16 and NodeNext declaration resolution require separate verification.
+
+After building, run `npm run verify:release -- --pack` to check package metadata and contents locally. The command fails if a required entry is missing, a forbidden path ships or the manifest declares runtime, optional, peer or bundled dependencies.
 
 ## Verifying a Published Package
 
@@ -262,7 +268,11 @@ Never commit:
 
 ## CI vs Release
 
-CI runs on pushes and pull requests. It verifies install, typecheck, lint, unit tests, coverage, the complete Pages build, generated HTML docs, framework example builds, framework example checks, consumer package smoke testing, Playwright, and Pages deployment on `main`.
+CI verifies pushes to `main` and pull requests. It checks install, typecheck, lint, the complete Pages build, generated HTML docs, framework examples, the packed library and Playwright. Pages deployment uses the artifact from the successful verification job on pushes to `main`.
+
+The unit suite runs once in CI via `npm run test:coverage`. The global floors in `vitest.config.ts` are 94% statements, 89% branches, 93% functions and 95% lines. Coverage fails if any floor is missed. Use the HTML report to identify lost coverage. Review coverage changes against the behavior under test before adjusting a floor. `npm test` remains available for quick local runs.
+
+Both workflows use pinned action commits, bounded jobs and checkout without persisted Git credentials. The maintainer reviews action updates manually. npm publishing requires the existing npm Trusted Publisher for `release.yml`, and GitHub Pages must use GitHub Actions as its deployment source.
 
 Release runs only when a GitHub Release is published. It repeats package-focused quality checks, builds only the distributable library, runs the consumer smoke test, verifies package contents, and publishes to npm. Pages generation remains in CI.
 
@@ -271,6 +281,8 @@ Release runs only when a GitHub Release is published. It repeats package-focused
 - [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
 - [GitHub generated release notes](https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes)
 - [GitHub Actions Node.js package publishing](https://docs.github.com/en/actions/tutorials/publish-packages/publish-nodejs-packages)
+- [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use)
+- [GitHub CodeQL Default Setup](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/configure-code-scanning/configure-code-scanning)
 - [npm package README files](https://docs.npmjs.com/about-package-readme-files/)
 - [npm package.json and package files](https://docs.npmjs.com/files/package.json/)
 - [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)

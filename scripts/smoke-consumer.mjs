@@ -98,7 +98,9 @@ export { schema };
       moduleResolution: "Bundler",
       strict: true,
       noEmit: true,
-      skipLibCheck: true,
+      types: [],
+      // The emitted root declaration still imports the source CSS by its relative path.
+      noUncheckedSideEffectImports: false,
       allowSyntheticDefaultImports: true,
       allowArbitraryExtensions: true
     },
@@ -142,6 +144,7 @@ assert(existsSync(path.join(packageRoot, packageJson.types)), "Package types ent
 assert(existsSync(path.join(packageRoot, packageJson.exports["."].types)), "Root export types do not exist.");
 assert(existsSync(path.join(packageRoot, packageJson.unpkg)), "IIFE bundle does not exist.");
 assert(packageJson.exports["./styles.css"].types === "./dist/types/styles.css.d.ts", "CSS export types are incorrect.");
+assert(existsSync(path.join(packageRoot, packageJson.exports["./styles.css"].types)), "CSS declaration entry does not exist.");
 assert(packageJson.exports["./styles.css"].default === "./dist/form-schema-runtime.css", "CSS export is incorrect.");
 `
   );

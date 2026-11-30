@@ -97,6 +97,7 @@ Rows with `Implemented` set to `no` are explicit non-goals for v1. Rows with `Im
 | error summary role and focus | yes | Accessibility Guide, Validation Guide | yes | yes | yes |
 | summary links focus invalid controls | yes | Accessibility Guide | yes | yes | yes |
 | keyboard navigation through native controls | yes | Accessibility Guide | yes | partial | yes |
+| automated axe scans of representative live forms | yes | Accessibility Guide | yes | two rendered states | Chromium |
 
 ## Security
 
@@ -116,7 +117,7 @@ Rows with `Implemented` set to `no` are explicit non-goals for v1. Rows with `Im
 | --- | --- | --- | --- | --- | --- |
 | aligned lockfile for `npm ci` | yes | Release Process | no | install check | CI |
 | package metadata verification | yes | Release Process | no | release script | CI/release |
-| package contents verification | yes | Release Process | no | release script | release |
+| package contents and zero runtime dependencies | yes | Release Process | no | release script | CI/release |
 | Trusted Publishing/OIDC release workflow | yes | Release Process | no | workflow audit | no |
 | GitHub Pages artifact docs structure | yes | Release Process | yes | build check | yes |
 | framework consumer examples excluded from npm package | yes | Integration Guide, examples README | live Pages routes | `build:examples`, `test:examples`, release script | yes |

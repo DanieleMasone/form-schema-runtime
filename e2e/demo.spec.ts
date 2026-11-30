@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 
 const supportedViewports = [
   { width: 390, height: 844 },
@@ -341,6 +342,20 @@ test("payment form validates custom money and invoice fields", async ({ page }) 
   await expect(page.locator("#fsr-payment-details-amount-error")).toHaveText("Amount must be at least 1.");
   await expect(page.getByLabel("Purchase order *")).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByRole("tab", { name: "Errors" })).toHaveAttribute("aria-selected", "true");
+});
+
+test("rendered forms pass automated accessibility checks", async ({ page }) => {
+  await page.goto("/");
+  const scan = new AxeBuilder({ page }).include(".demo-form-panel");
+
+  await expect(page.getByRole("button", { name: "Create customer" })).toBeVisible();
+  expect((await scan.analyze()).violations, "Initial customer form").toEqual([]);
+
+  await page.getByLabel("Example schema").selectOption("payment-details");
+  await page.getByLabel("Dark mode").check();
+  await page.getByRole("button", { name: "Save payment details" }).click();
+  await expect(page.getByLabel("Purchase order *")).toHaveAttribute("aria-invalid", "true");
+  expect((await scan.analyze()).violations, "Invalid payment form in dark mode").toEqual([]);
 });
 
 test("live inspector updates and supports keyboard tab selection", async ({ page }) => {

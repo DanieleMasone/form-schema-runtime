@@ -107,6 +107,8 @@ npm run test:e2e
 
 `npm run build` produces the library package, the GitHub Pages demo, TypeDoc API docs, generated HTML docs from the Markdown sources, and the coverage page when coverage has been generated.
 
+CI runs the unit suite with coverage floors, verifies the packed library, and runs the Chromium test suite, including focused accessibility scans. See the [Release Process](https://danielemasone.github.io/form-schema-runtime/docs/release-process/) and [Accessibility Guide](https://danielemasone.github.io/form-schema-runtime/docs/accessibility-guide/) for scope and local commands.
+
 `npm run build:examples` builds the React, Vue, and Angular consumer apps and copies them into the Pages artifact under `/examples/react/`, `/examples/vue/`, and `/examples/angular/`. The examples consume the published npm package and demonstrate lifecycle cleanup, custom validators, custom renderers, and CSS variable theming without framework adapters.
 
 ## Release

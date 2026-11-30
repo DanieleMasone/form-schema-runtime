@@ -230,6 +230,10 @@ Checklist for custom renderers:
 
 ## Practical Checks
 
+The Chromium suite scans the live form panel with axe in two states. It checks the initial customer form and the invalid dark-theme payment form, which includes the error summary, conditional fields and custom money control. Run `npm run build` and then `npm run test:e2e -- --grep "automated accessibility checks"` with Playwright Chromium installed. A reported violation fails the test and identifies the rule and affected nodes.
+
+Automated scans cover only the rendered states and rules the engine can evaluate. Keep manual keyboard, focus, screen-reader and visual checks. A passing scan cannot establish WCAG compliance.
+
 Before shipping a form:
 
 - Tab through all controls.

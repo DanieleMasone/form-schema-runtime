@@ -90,6 +90,11 @@ function validatePackageMetadata() {
   assert(packageJson.jsdelivr === "./dist/form-schema-runtime.iife.js", "jsDelivr IIFE path is incorrect.");
   assert(packageJson.publishConfig?.access === "public", "publishConfig.access must be public.");
   assert(packageJson.private !== true, "Package must not be private.");
+
+  for (const key of ["dependencies", "optionalDependencies", "peerDependencies", "bundleDependencies", "bundledDependencies"]) {
+    const value = packageJson[key];
+    assert(value === undefined || (value && typeof value === "object" && Object.keys(value).length === 0), `Package must not declare ${key}.`);
+  }
 }
 
 function validatePackageReadme() {
@@ -185,6 +190,7 @@ function validateBuiltOutput() {
 
 function validateReleaseTag() {
   if (!releaseTag) {
+    assert(tagArgIndex < 0, "--tag requires a release tag.");
     return;
   }
 
