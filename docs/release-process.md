@@ -10,7 +10,7 @@ The published npm history is:
 - `0.1.0` was published manually.
 - `0.1.1` was published through the GitHub Release workflow with npm Trusted Publishing/OIDC.
 - `1.0.0` is the first stable npm release.
-- `1.0.1` is the current published npm release.
+- `1.0.1` was published before the `1.0.2` declaration-fix candidate was prepared. Check `npm view form-schema-runtime dist-tags` for the current registry state.
 
 npm package versions are immutable. Re-running an existing release workflow cannot overwrite an already published version such as `form-schema-runtime@0.1.0` or `form-schema-runtime@0.1.1`; npm will reject the publish with an error that the version was previously published.
 
@@ -142,6 +142,7 @@ Examples:
 4. Run local verification:
 
 ```bash
+node scripts/npm-registry.mjs
 npm ci
 npm run typecheck
 npm run lint
@@ -157,6 +158,12 @@ npm run verify:release -- --tag v<package-version> --pack
 npm run verify:release -- --tag v<package-version> --check-published
 npm pack --dry-run
 ```
+
+### Public npm Registry
+
+Keep the existing local `.npmrc` with `registry=https://registry.npmjs.org/`, `strict-ssl=true`, and `userconfig=/dev/null` on POSIX. Use the Windows null device (`NUL`) for `userconfig` on Windows. For direct npm commands from an example or temporary directory, pass the same settings explicitly with `--registry=https://registry.npmjs.org/ --strict-ssl=true --userconfig=/dev/null --replace-registry-host=never`, using the Windows null device where applicable. Environment variables can override project settings. Check the effective values in the directory where npm will run with `npm config get registry strict-ssl userconfig replace-registry-host`. Keep scoped registry overrides out of the effective configuration.
+
+CI and release verification check all four lockfiles before `npm ci`. The example builder and tarball consumer repeat the check and pass the public registry settings to child processes. If validation fails, inspect the indicated lockfile locally. Compare the locked package version, tarball URL, and integrity against public npm metadata. Preserve versions and dependency relationships while correcting the resolution, then verify with `npm ci`. A registry setting alone cannot repair an existing non-public URL in a lockfile.
 
 5. Commit the source changes.
 6. Do not commit `dist/`, `dist-demo/`, `coverage/`, `playwright-report/`, `test-results/`, temporary consumer projects, or `*.tgz`.
@@ -206,7 +213,7 @@ The npm package intentionally includes only:
 
 It must not include source files, tests, demo, generated Pages output, coverage, Playwright reports, temporary consumer projects, or package tarballs.
 
-Run `npm run test:consumer` to build and install the tarball in a temporary project. The test checks the shipped declarations with TypeScript's Bundler resolution, imports the ESM entry and verifies the CSS and IIFE files. The current root declaration references a source CSS path absent from the tarball, so the fixture permits unresolved side-effect imports and checks the public CSS declaration and runtime paths directly. Once the distributed declaration is corrected, re-enable TypeScript's unresolved-side-effect-import check. Node16 and NodeNext declaration resolution require separate verification.
+Run `npm run test:consumer` to build and install the tarball in a temporary project. It checks the published declarations in strict TypeScript Bundler, Node16 ESM, and NodeNext ESM modes, with unresolved side-effect imports treated as errors. The browser fixture imports the public CSS subpath, the Node check imports the ESM entry, and the bundle check verifies the IIFE global. Vite extracts the stylesheet through its own entry so declaration emission needs only the TypeScript sources.
 
 After building, run `npm run verify:release -- --pack` to check package metadata and contents locally. The command fails if a required entry is missing, a forbidden path ships or the manifest declares runtime, optional, peer or bundled dependencies.
 
@@ -221,6 +228,22 @@ npm view form-schema-runtime readme
 npm view form-schema-runtime repository homepage bugs
 npm view form-schema-runtime --json
 ```
+
+After the intended version is available on npm, update each published-package consumer and its lockfile. For `1.0.2`, use these commands from the repository root.
+
+```bash
+npm view form-schema-runtime@1.0.2 version
+npm --prefix examples/react-vite install form-schema-runtime@1.0.2
+npm --prefix examples/vue-vite install form-schema-runtime@1.0.2
+npm --prefix examples/angular install form-schema-runtime@1.0.2
+npm run test:coverage
+npm run build
+npm run build:examples
+npm run test:examples
+npm run test:e2e
+```
+
+Check that each example lockfile resolves `form-schema-runtime` to `1.0.2` from the registry. Before publication, keep the examples on their last published lockfile versions.
 
 Install it in a throwaway project and verify:
 

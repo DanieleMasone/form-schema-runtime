@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import packageMetadata from "../package.json" with { type: "json" };
 
 const supportedViewports = [
   { width: 390, height: 844 },
@@ -143,7 +144,8 @@ test("demo presents installation, product navigation, and schema switching", asy
   );
   await expect(page.getByRole("heading", { name: "Form Schema Runtime", exact: true })).toBeVisible();
   await expect(page.getByText("npm install form-schema-runtime", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "npm v1.0.1" })).toHaveAttribute(
+  await expect(page.getByText(`Demo build v${packageMetadata.version}`, { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "View on npm" })).toHaveAttribute(
     "href",
     "https://www.npmjs.com/package/form-schema-runtime"
   );
@@ -257,7 +259,7 @@ test("generated API docs and coverage work at every supported viewport", async (
   test.setTimeout(90_000);
   const consoleErrors = collectConsoleErrors(page);
   const routes = [
-    { route: "api/", heading: /form-schema-runtime - v1\.0\.1/, canonical: /\/api\/$/, favicon: /favicon\.svg$/ },
+    { route: "api/", heading: `${packageMetadata.name} - v${packageMetadata.version}`, canonical: /\/api\/$/, favicon: /favicon\.svg$/ },
     { route: "coverage/", heading: "All files", canonical: /\/coverage\/$/, favicon: /favicon\.png$/ }
   ] as const;
 
@@ -266,7 +268,7 @@ test("generated API docs and coverage work at every supported viewport", async (
 
     for (const { route, heading, canonical, favicon } of routes) {
       await page.goto(route);
-      await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
+      await expect(page.getByRole("heading", { name: heading, level: 1, exact: true })).toBeVisible();
       await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /\S+/);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", canonical);
       await expect(page.locator('link[rel~="icon"]')).toHaveAttribute("href", favicon);

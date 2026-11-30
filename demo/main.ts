@@ -104,9 +104,10 @@ function createHero(): HTMLElement {
     }),
     el("a", {
       className: "demo-version-link",
-      text: `npm v${packageMetadata.version}`,
+      text: "View on npm",
       attributes: { href: "https://www.npmjs.com/package/form-schema-runtime" }
-    })
+    }),
+    el("span", { text: `Demo build v${packageMetadata.version}` })
   );
   copy.append(actions);
 

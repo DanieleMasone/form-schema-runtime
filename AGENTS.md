@@ -60,11 +60,13 @@
 - Prefer the latest Active LTS Node for CI. Use Current Node only when there is a concrete compatibility reason.
 - Keep the lockfile aligned with the `packageManager` version declared in `package.json`.
 - Keep a committed lockfile for each framework example; `build:examples` must install with `npm ci`.
+- Keep the existing local `.npmrc` and use only the public npm registry with strict SSL. Check all four lockfiles with `node scripts/npm-registry.mjs` before installing. See the Release Process for npm configuration isolation and lockfile maintenance.
 - Review dependency updates manually; do not add dependency bots or scheduled update workflows.
 - Keep npm, `packageManager`, and `package-lock.json` in sync; verify with `npm ci` before treating dependency work as complete.
 - Keep Pages verification and deployment separate: deployment must depend on the successful verification job, run only for pushes to the default branch, and use least-privilege Pages permissions.
 - Pin GitHub Actions to verified upstream commit SHAs with release comments. Review action changes manually, set job timeouts, and disable checkout credential persistence unless needed.
 - Run the consumer smoke test before any public release: `npm run test:consumer`.
+- Keep CSS extraction in the Vite library entry and the public TypeScript declaration entry free of private stylesheet imports. Verify the installed tarball with strict Bundler, Node16 ESM, and NodeNext ESM resolution.
 - Keep TypeScript and TypeDoc on an officially supported pairing. Do not rely on a passing build when TypeDoc's declared peer range excludes the TypeScript version.
 - Do not add matrix builds unless there is a demonstrated compatibility reason.
 - Do not commit generated build outputs.

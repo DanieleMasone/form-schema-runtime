@@ -1,4 +1,4 @@
-import type { FieldValue, FormValues, VisibilityCondition, VisibilityRule } from "../schema/types";
+import type { FieldValue, FormValues, VisibilityCondition, VisibilityRule } from "../schema/types.js";
 
 function hasValue(value: FieldValue): boolean {
   return value !== undefined && value !== null && value !== "";

@@ -3,8 +3,8 @@ import type {
   FieldErrors,
   FormValues,
   NormalizedFormSchema
-} from "../schema/types";
-import { validateField } from "./validateField";
+} from "../schema/types.js";
+import { validateField } from "./validateField.js";
 
 /** Internal validation result used by the runtime before rendering errors. */
 export interface FormValidationResult {

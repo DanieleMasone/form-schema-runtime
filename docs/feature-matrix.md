@@ -118,6 +118,7 @@ Rows with `Implemented` set to `no` are explicit non-goals for v1. Rows with `Im
 | aligned lockfile for `npm ci` | yes | Release Process | no | install check | CI |
 | package metadata verification | yes | Release Process | no | release script | CI/release |
 | package contents and zero runtime dependencies | yes | Release Process | no | release script | CI/release |
+| strict declarations and ESM, CSS, and IIFE distribution | yes | Integration Guide, Release Process | yes | packed consumer | CI/release |
 | Trusted Publishing/OIDC release workflow | yes | Release Process | no | workflow audit | no |
 | GitHub Pages artifact docs structure | yes | Release Process | yes | build check | yes |
 | framework consumer examples excluded from npm package | yes | Integration Guide, examples README | live Pages routes | `build:examples`, `test:examples`, release script | yes |

@@ -19,6 +19,10 @@ jobs:
       id-token: write
     env:
       RELEASE_TAG: ${{ github.event.release.tag_name }}
+      NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+      NPM_CONFIG_STRICT_SSL: "true"
+      NPM_CONFIG_USERCONFIG: /dev/null
+      NPM_CONFIG_REPLACE_REGISTRY_HOST: never
 
     steps:
       - name: Checkout
@@ -30,8 +34,10 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
+
+      - name: Validate public npm registry resolutions
+        run: node scripts/npm-registry.mjs
 
       - name: Verify release tag and package metadata
         run: node scripts/verify-release.mjs --tag "$RELEASE_TAG"

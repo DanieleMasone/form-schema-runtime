@@ -2,6 +2,8 @@
 
 `form-schema-runtime` is designed for plain DOM integration. It can be used in modern ESM applications, legacy server-rendered pages, embedded widgets, micro-frontends, and framework wrappers without adding a framework dependency to the core package.
 
+The npm package provides an ESM entry with declarations for TypeScript Bundler, Node16 ESM, and NodeNext ESM resolution. The `form-schema-runtime/styles.css` import is for browser build tools that handle stylesheets. Use a stylesheet link when serving browser assets directly. Applications need a browser DOM to mount a form. CommonJS builds are outside the package contract.
+
 ## Plain HTML and TypeScript
 
 HTML:

@@ -2,10 +2,10 @@ import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { npmCache, publicNpmEnvironment, verifyLockfileRegistries } from "./npm-registry.mjs";
 
 const repositoryRoot = fileURLToPath(new URL("..", import.meta.url));
 const isWindows = process.platform === "win32";
-const npmCache = path.join(repositoryRoot, ".cache", "npm");
 const pagesExamplesRoot = path.join(repositoryRoot, "dist-demo", "examples");
 
 const examples = [
@@ -47,10 +47,7 @@ function runNpm(args, cwd, label, options = {}) {
   const commandArgs = isWindows ? createWindowsNpmArgs(args, cwd) : args;
   const result = spawnSync(command, commandArgs, {
     cwd: isWindows ? repositoryRoot : cwd,
-    env: {
-      ...process.env,
-      npm_config_cache: npmCache
-    },
+    env: publicNpmEnvironment(),
     stdio: "inherit"
   });
 
@@ -109,6 +106,7 @@ function findExistingBuiltOutput(exampleRoot, candidates) {
   return null;
 }
 
+verifyLockfileRegistries();
 mkdirSync(npmCache, { recursive: true });
 mkdirSync(pagesExamplesRoot, { recursive: true });
 

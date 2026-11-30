@@ -8,7 +8,7 @@ import type {
   NormalizedSection,
   SchemaNode,
   SectionSchema
-} from "./types";
+} from "./types.js";
 
 function isSection(node: SchemaNode): node is SectionSchema {
   return node.type === "section";

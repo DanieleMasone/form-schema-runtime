@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { get } from "node:https";
 import { fileURLToPath } from "node:url";
+import { publicNpmEnvironment, verifyLockfileRegistries } from "./npm-registry.mjs";
 
 const PACKAGE_NAME = "form-schema-runtime";
 const EXPECTED_FILES = [
@@ -213,10 +214,7 @@ function validatePackContents() {
   const output = execFileSync(command, args, {
     cwd: repositoryRoot,
     encoding: "utf8",
-    env: {
-      ...process.env,
-      npm_config_cache: fileURLToPath(new URL("../.cache/npm", import.meta.url))
-    },
+    env: publicNpmEnvironment(),
     stdio: ["ignore", "pipe", "inherit"]
   });
   const [pack] = JSON.parse(output);
@@ -240,6 +238,7 @@ validatePackageReadme();
 validateReleaseTag();
 
 if (shouldVerifyPack) {
+  verifyLockfileRegistries();
   validateBuiltOutput();
   validatePackContents();
 }

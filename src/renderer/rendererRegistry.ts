@@ -1,4 +1,4 @@
-import type { FieldRenderer } from "./renderField";
+import type { FieldRenderer } from "./renderField.js";
 
 /** Custom renderer map keyed by schema field type. */
 export type RendererMap = Record<string, FieldRenderer>;

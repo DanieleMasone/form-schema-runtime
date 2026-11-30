@@ -17,8 +17,8 @@ export type {
   ValidationMessageKey,
   VisibilityCondition,
   VisibilityRule
-} from "./schema/types";
+} from "./schema/types.js";
 
-export type { EventRegistry } from "./dom/events";
-export type { RendererMap } from "./renderer/rendererRegistry";
-export type { FieldRenderer, FieldRenderContext, RenderedFieldSchema } from "./renderer/renderField";
+export type { EventRegistry } from "./dom/events.js";
+export type { RendererMap } from "./renderer/rendererRegistry.js";
+export type { FieldRenderer, FieldRenderContext, RenderedFieldSchema } from "./renderer/renderField.js";

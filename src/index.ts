@@ -1,12 +1,10 @@
-import "./styles/form-schema-runtime.css";
-
-import { createEventRegistry } from "./dom/events";
-import { createFieldDomId } from "./dom/ids";
-import { collectVisibleFields, renderForm } from "./renderer/renderForm";
-import { createRendererRegistry } from "./renderer/rendererRegistry";
-import type { RendererMap } from "./renderer/rendererRegistry";
-import { createFormState } from "./state/formState";
-import { normalizeSchema } from "./schema/normalizeSchema";
+import { createEventRegistry } from "./dom/events.js";
+import { createFieldDomId } from "./dom/ids.js";
+import { collectVisibleFields, renderForm } from "./renderer/renderForm.js";
+import { createRendererRegistry } from "./renderer/rendererRegistry.js";
+import type { RendererMap } from "./renderer/rendererRegistry.js";
+import { createFormState } from "./state/formState.js";
+import { normalizeSchema } from "./schema/normalizeSchema.js";
 import type {
   CustomValidatorMap,
   FieldErrors,
@@ -14,8 +12,8 @@ import type {
   FormSchema,
   FormStateSnapshot,
   FormValues
-} from "./publicTypes";
-import { validateForm } from "./validation/validateForm";
+} from "./publicTypes.js";
+import { validateForm } from "./validation/validateForm.js";
 
 export type {
   BuiltInFieldType,
@@ -41,7 +39,7 @@ export type {
   ValidationMessageKey,
   VisibilityCondition,
   VisibilityRule
-} from "./publicTypes";
+} from "./publicTypes.js";
 
 /** Options used to create and mount a form instance. */
 export interface CreateFormOptions {

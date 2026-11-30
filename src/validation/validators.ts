@@ -1,4 +1,4 @@
-import type { FieldValue, NormalizedField, ValidationMessageKey } from "../schema/types";
+import type { FieldValue, NormalizedField, ValidationMessageKey } from "../schema/types.js";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

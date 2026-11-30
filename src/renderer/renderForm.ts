@@ -1,7 +1,7 @@
-import { evaluateCondition } from "../conditions/evaluateCondition";
-import { createElement } from "../dom/createElement";
-import { createErrorSummaryId, createFieldDomId } from "../dom/ids";
-import type { EventRegistry } from "../dom/events";
+import { evaluateCondition } from "../conditions/evaluateCondition.js";
+import { createElement } from "../dom/createElement.js";
+import { createErrorSummaryId, createFieldDomId } from "../dom/ids.js";
+import type { EventRegistry } from "../dom/events.js";
 import type {
   FieldValue,
   FormStateSnapshot,
@@ -9,9 +9,9 @@ import type {
   NormalizedFormSchema,
   NormalizedSchemaNode,
   NormalizedSection
-} from "../schema/types";
-import { builtInRenderers, createDefaultFieldContext } from "./renderField";
-import type { RendererRegistry } from "./rendererRegistry";
+} from "../schema/types.js";
+import { builtInRenderers, createDefaultFieldContext } from "./renderField.js";
+import type { RendererRegistry } from "./rendererRegistry.js";
 
 export interface RenderFormOptions {
   schema: NormalizedFormSchema;

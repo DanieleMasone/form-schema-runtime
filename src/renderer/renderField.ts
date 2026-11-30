@@ -5,10 +5,10 @@ import type {
   FormStateSnapshot,
   NormalizedField,
   NormalizedFormSchema
-} from "../schema/types";
-import { createElement } from "../dom/createElement";
-import { createErrorDomId, createFieldDomId, createHelpDomId } from "../dom/ids";
-import type { EventRegistry } from "../dom/events";
+} from "../schema/types.js";
+import { createElement } from "../dom/createElement.js";
+import { createErrorDomId, createFieldDomId, createHelpDomId } from "../dom/ids.js";
+import type { EventRegistry } from "../dom/events.js";
 
 /** Public field shape exposed to custom renderers. */
 export type RenderedFieldSchema = FieldSchema & {

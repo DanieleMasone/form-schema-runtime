@@ -21,6 +21,7 @@
     "demo",
     "tests",
     "e2e",
+    "library.entry.ts",
     "vite.config.ts",
     "vite.demo.config.ts",
     "vitest.config.ts",

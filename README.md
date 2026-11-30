@@ -25,6 +25,8 @@ import { createForm, type FormSchema } from "form-schema-runtime";
 import "form-schema-runtime/styles.css";
 ```
 
+The package ships ESM, TypeScript declarations for Bundler and Node ESM resolution, and a browser IIFE. Load the public stylesheet through your bundler or with a browser stylesheet link.
+
 ## Quick Start
 
 ```ts

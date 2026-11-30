@@ -4,8 +4,8 @@ import type {
   FormValues,
   NormalizedField,
   NormalizedFormSchema
-} from "../schema/types";
-import { runBuiltInValidators } from "./validators";
+} from "../schema/types.js";
+import { runBuiltInValidators } from "./validators.js";
 
 export function validateField(
   field: NormalizedField,

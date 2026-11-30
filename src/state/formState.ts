@@ -1,5 +1,5 @@
-import type { FieldErrors, FormStateSnapshot, FormValues, NormalizedFormSchema } from "../schema/types";
-import { getInitialValues } from "../schema/normalizeSchema";
+import type { FieldErrors, FormStateSnapshot, FormValues, NormalizedFormSchema } from "../schema/types.js";
+import { getInitialValues } from "../schema/normalizeSchema.js";
 
 function cloneValues(values: FormValues): FormValues {
   return { ...values };
