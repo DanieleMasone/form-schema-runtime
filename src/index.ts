@@ -1,5 +1,3 @@
-import { createEventRegistry } from "./dom/events.js";
-import { createFieldDomId } from "./dom/ids.js";
 import { collectVisibleFields, renderForm } from "./renderer/renderForm.js";
 import { createRendererRegistry } from "./renderer/rendererRegistry.js";
 import type { RendererMap } from "./renderer/rendererRegistry.js";
@@ -49,7 +47,7 @@ export interface CreateFormOptions {
   schema: FormSchema;
   /** Optional values merged over field defaults during initialization and reset. */
   initialValues?: FormValues;
-  /** CSS class prefix. Defaults to `fsr`. */
+  /** CSS class prefix. Defaults to `fsr`. Colliding DOM IDs receive stable suffixes. */
   classPrefix?: string;
   /** Custom synchronous validators keyed by the names used in field schemas. */
   validators?: CustomValidatorMap;
@@ -69,18 +67,14 @@ export interface CreateFormOptions {
 export interface FormInstance {
   /** Return a defensive copy of current values. */
   getValues(): FormValues;
-  /** Merge values into known schema fields and re-render. */
+  /** Merge known fields and update visible controls without submitting. */
   setValues(values: FormValues): void;
-  /** Validate visible fields and return whether the form is valid. */
+  /** Validate visible fields. Failure focuses the linked summary. */
   validate(): boolean;
   /** Restore initial values and clear touched, dirty, and error state. */
   reset(): void;
   /** Remove event listeners and DOM owned by the form. */
   destroy(): void;
-}
-
-function focusErrorSummary(container: HTMLElement, classPrefix: string): void {
-  container.querySelector<HTMLElement>(`.${classPrefix}-error-summary`)?.focus();
 }
 
 /**
@@ -95,10 +89,18 @@ export function createForm(options: CreateFormOptions): FormInstance {
   const classPrefix = options.classPrefix ?? "fsr";
   const state = createFormState(schema, options.initialValues);
   const registry = createRendererRegistry(options.renderers);
-  let events = createEventRegistry();
+  const view = renderForm({
+    schema,
+    classPrefix,
+    registry,
+    onSubmit: submit,
+    onReset: reset,
+    onValueChange,
+    onTouched: (fieldName) => state.markTouched(fieldName)
+  });
   let destroyed = false;
 
-  const getVisibleFields = () => collectVisibleFields(schema.fields, state.getSnapshot().values);
+  const getVisibleFields = () => collectVisibleFields(schema.fields, state.getValues());
   const getSnapshot = () => state.getSnapshot(getVisibleFields());
 
   function ensureActive(): void {
@@ -107,36 +109,15 @@ export function createForm(options: CreateFormOptions): FormInstance {
     }
   }
 
-  function render(): void {
-    // Re-rendering replaces the owned subtree; listener cleanup runs first so
-    // custom renderers cannot leak handlers across conditional/state changes.
-    events.cleanup();
-    events = createEventRegistry();
-    options.container.replaceChildren(
-      renderForm({
-        schema,
-        state: getSnapshot(),
-        classPrefix,
-        events,
-        registry,
-        onSubmit: submit,
-        onReset: reset,
-        onValueChange,
-        onTouched: (fieldName) => state.markTouched(fieldName)
-      })
-    );
-  }
-
   function validateInternal(shouldNotify: boolean): boolean {
-    // Validation is computed against the current visibility snapshot before the
-    // form is re-rendered with field-level errors and the summary.
+    // Validate the same visibility snapshot used for the rendered errors.
     const result = validateForm(schema, state.getValues(), options.validators, getVisibleFields());
     state.setErrors(result.errors);
-    render();
+    view.update(getSnapshot(), false, shouldNotify && !result.valid);
 
     if (!result.valid && shouldNotify) {
       options.onValidationError?.(result.errors, getSnapshot());
-      focusErrorSummary(options.container, classPrefix);
+      view.focusSummary();
     }
 
     return result.valid;
@@ -149,14 +130,10 @@ export function createForm(options: CreateFormOptions): FormInstance {
     if (Object.keys(currentErrors).length > 0) {
       validateInternal(false);
     } else {
-      render();
+      view.update(getSnapshot());
     }
 
     options.onChange?.(state.getValues(), getSnapshot());
-    const fieldElement = options.container.querySelector<HTMLElement>(
-      `#${createFieldDomId(schema.id, fieldName, classPrefix)}`
-    );
-    fieldElement?.focus();
   }
 
   function submit(): void {
@@ -169,11 +146,17 @@ export function createForm(options: CreateFormOptions): FormInstance {
 
   function reset(): void {
     state.reset();
-    render();
+    view.update(getSnapshot(), true);
     options.onReset?.(getSnapshot());
   }
 
-  render();
+  try {
+    view.update(getSnapshot());
+    options.container.replaceChildren(view.form);
+  } catch (error) {
+    view.destroy();
+    throw error;
+  }
 
   return {
     getValues() {
@@ -184,7 +167,7 @@ export function createForm(options: CreateFormOptions): FormInstance {
     setValues(values) {
       ensureActive();
       state.setValues(values);
-      render();
+      view.update(getSnapshot(), true);
       options.onChange?.(state.getValues(), getSnapshot());
     },
 
@@ -205,7 +188,7 @@ export function createForm(options: CreateFormOptions): FormInstance {
 
       // Destroy is idempotent so callers can safely clean up during route or
       // widget teardown without coordinating ownership state.
-      events.cleanup();
+      view.destroy();
       options.container.replaceChildren();
       destroyed = true;
     }

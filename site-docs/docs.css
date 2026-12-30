@@ -23,6 +23,7 @@ html {
 }
 
 body {
+  overflow-wrap: anywhere;
   margin: 0;
   color: var(--docs-text);
   background: var(--docs-bg);
@@ -427,7 +428,7 @@ th {
 
   .docs-side-nav,
   .docs-card-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .docs-content {
@@ -441,4 +442,13 @@ th {
   .docs-content h2 {
     font-size: 1.35rem;
   }
+}
+
+.docs-code:focus-visible {
+  outline-offset: -4px;
+  outline-color: #ffc269;
+}
+
+@media (forced-colors: active) {
+  :focus-visible, .docs-code:focus-visible { outline-color: Highlight; }
 }

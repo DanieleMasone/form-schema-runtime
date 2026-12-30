@@ -1,0 +1,27 @@
+/* Type names and signatures may exceed the viewport at large text sizes. */
+body { overflow-wrap: anywhere; }
+.tsd-member-summary-name, .tsd-index-link, .tsd-anchor-link {
+  max-width: 100%;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+}
+.tsd-toolbar-contents {
+  height: auto;
+  min-height: var(--dim-toolbar-contents-height);
+}
+.tsd-toolbar-contents > .title { min-width: 0; }
+.section-link {
+  display: inline-block;
+  min-height: 24px;
+  margin-block: 0.25rem;
+  text-decoration: underline;
+}
+@media (prefers-reduced-motion: reduce) {
+  .col-sidebar, .overlay { animation: none; }
+  .tsd-page-toolbar, .tsd-accordion-summary > svg { transition: none; }
+}
+
+.tsd-signature a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

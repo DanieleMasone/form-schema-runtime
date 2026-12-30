@@ -320,7 +320,7 @@ function pageShell({ title, description, body, toc = "", currentSource, canonica
         <summary>Documentation pages</summary>
         <nav class="docs-side-nav" aria-label="Documentation">${navigationLinks(currentSource)}</nav>
       </details>
-      <main id="content" class="${mainClass}">
+      <main id="content" class="${mainClass}" tabindex="-1">
         ${toc}
         <article class="docs-content">
           ${body}

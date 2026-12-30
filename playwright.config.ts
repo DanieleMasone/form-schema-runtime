@@ -20,6 +20,10 @@ export default defineConfig({
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] }
-    }
+    },
+    ...(process.env.FSR_CROSS_BROWSER === "1" ? [
+      { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+      { name: "webkit", use: { ...devices["Desktop Safari"] } }
+    ] : [])
   ]
 });

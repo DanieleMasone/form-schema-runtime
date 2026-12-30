@@ -31,7 +31,9 @@ input.id = context.inputId;
 label.htmlFor = context.inputId;
 ```
 
-Use the provided IDs instead of inventing unrelated IDs.
+The runtime reserves the summary, controls, help, errors, option IDs and legends for the life of each form, including hidden fields. When a normalized ID is already in use, the runtime adds a numeric suffix. Read the actual ID from the render context. Avoid looking up controls by constructing CSS selectors from names. Call `destroy()` when unmounting.
+
+A section uses a fieldset and legend. A radio group uses a named radiogroup with a separate native label for each choice. Summary links target a radio inside the same instance. Give a custom group a focusable entry point with `context.inputId` and unique option labels.
 
 ## aria-invalid
 
@@ -207,7 +209,6 @@ const renderer: FieldRenderer = (context) => {
     const error = document.createElement("p");
     error.id = context.errorId;
     error.className = `${context.classPrefix}-error`;
-    error.role = "alert";
     error.textContent = context.errors[0];
     shell.append(error);
   }
@@ -230,9 +231,28 @@ Checklist for custom renderers:
 
 ## Practical Checks
 
-The Chromium suite scans the live form panel with axe in two states. It checks the initial customer form and the invalid dark-theme payment form, which includes the error summary, conditional fields and custom money control. Run `npm run build` and then `npm run test:e2e -- --grep "automated accessibility checks"` with Playwright Chromium installed. A reported violation fails the test and identifies the rule and affected nodes.
+The Playwright suite runs full-page axe scans on all demo scenarios in both themes, including conditional, invalid and submitted states. It also checks the three published-package consumers and representative guide, API and coverage routes. The explicit axe tags are `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` and `wcag22aa`. Keep the broader default-rule form scans as well.
 
-Automated scans cover only the rendered states and rules the engine can evaluate. Keep manual keyboard, focus, screen-reader and visual checks. A passing scan cannot establish WCAG compliance.
+After the registry checks and clean install, run `npm run test:coverage`, `npm run build`, `npm run build:examples` and `npm run test:e2e`. CI uses Chromium. With all three matching Playwright engines installed, set `FSR_CROSS_BROWSER=1` for the optional Firefox and WebKit projects. On macOS WebKit, Option+Tab includes links and checkable controls.
+
+### WCAG 2.2 review scope
+
+Use the [W3C WCAG 2.2 recommendation](https://www.w3.org/TR/WCAG22/) for the full criteria and exceptions. These checks are evidence for the tested states only. They do not establish conformance for a host application.
+
+| Criteria | Review and owner |
+| --- | --- |
+| 1.1.1, 1.3.1–1.3.4 | Review text alternatives, native labels, fieldsets, reading order, textual cues and unrestricted orientation. Check heading levels when embedding a form. |
+| 1.3.5 | The host knows whether fields describe the user. Apply appropriate autocomplete tokens for personal data. A field for a manager's address is a different purpose. |
+| 1.4.1, 1.4.3–1.4.5, 1.4.10–1.4.13 | Check text, error cues, control outlines, resizing, 320 CSS pixel reflow and spacing. Review hover content and theme overrides. Code and wide tables need local keyboard scrolling. |
+| 2.1.1, 2.1.2, 2.1.4, 2.4.1–2.4.7, 2.4.11 | Exercise keyboard completion, arrows, skip links, titles, navigation, focus, error links, reset and sticky content. Coverage shortcuts require opt-in. |
+| 2.5.1–2.5.4, 2.5.7, 2.5.8 | Use native activation, matching visible names and adequate target size or spacing. No drag, motion or multi-point gesture is required. |
+| 3.1.1–3.1.2, 3.2.1–3.2.4, 3.2.6 | The host supplies the page language, changes of language, predictable navigation, consistent help and context. Field changes can reveal controls without moving the editor. |
+| 3.3.1–3.3.4, 3.3.7–3.3.8 | Provide clear labels, format hints and actionable errors. Hosts handling transactions, repeated entry or authentication must supply their own review, correction, reuse and accessible sign-in flows. |
+| 4.1.2–4.1.3 | Check names, roles, state and concise announcements. Explicit failed validation focuses one summary. Subsequent edits update descriptions without creating new assertive alerts. Keep diagnostic JSON outside live regions. |
+
+The examples have no time-based media, audio playback, flashing, time limits or auto-updating moving content requiring controls (1.2.1–1.2.5, 1.4.2, 2.2.1–2.2.2, 2.3.1). Reassess these when integrating new content. The payment and token scenarios are simulations.
+
+Automated browser tests include synthetic composition events. Also test real input methods, screen readers, text zoom, high-contrast settings and touch hardware manually. Custom renderers that replace a control can interrupt native editing. Keep its element mounted during composition or numeric entry, as in the demo money renderer.
 
 Before shipping a form:
 

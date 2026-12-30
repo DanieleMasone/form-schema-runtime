@@ -33,7 +33,11 @@ function canonicalUrlFor(filePath) {
 async function setCanonicalUrl(filePath) {
   const canonicalUrl = canonicalUrlFor(filePath);
   const canonicalTag = `<link rel="canonical" href="${canonicalUrl}"/>`;
-  const html = await readFile(filePath, "utf8");
+  // Keep the section fragment and permalink, but give each disclosure a single action.
+  const html = (await readFile(filePath, "utf8")).replace(
+    /(<h2 class="tsd-anchor-link" id="[^"]+">[^<]*)<a href="(#[^"]+)" aria-label="Permalink" class="tsd-anchor-icon">.*?<\/a><\/h2><\/summary>/gu,
+    '$1</h2></summary><a class="section-link" href="$2">Section permalink</a>'
+  );
   const existingCanonicalPattern = /<link rel="canonical" href="[^"]*"\s*\/?>/u;
 
   if (existingCanonicalPattern.test(html)) {

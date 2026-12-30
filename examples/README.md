@@ -61,3 +61,9 @@ Use Node 24 LTS (24.15 or newer) and the npm version declared in the root `packa
 ## Why No Framework Adapters
 
 The core runtime is framework-agnostic on purpose. Framework applications can integrate it at their DOM boundary without adding React, Vue, Angular, or Svelte dependencies to the runtime package. Use framework-native forms instead when every field needs to be a framework component, async validator, field array, or framework-specific form-control abstraction.
+
+## Shared access scenario
+
+The examples use the published `form-schema-runtime@1.0.2`. Keep `examples/access.ts` and `examples/shared.css` beside the three projects. Each app resolves the shared module's types through its own `src/example-types.d.ts` and npm installation. The shared code provides the schema, validator, department radio group, requester autocomplete tokens and state formatting. The host manages mounting, teardown and a concise status message. JSON remains available for inspection outside live regions.
+
+Version 1.0.2 replaces native inputs on change. Test the next runtime separately from a packed tarball for caret and native radio behavior. The department renderer gives the selected or first option the summary target ID.

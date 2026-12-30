@@ -1,36 +1,6 @@
-export function el<K extends keyof HTMLElementTagNameMap>(
-  tagName: K,
-  options: {
-    className?: string;
-    text?: string;
-    attributes?: Record<string, string | boolean | number | undefined>;
-  } = {}
-): HTMLElementTagNameMap[K] {
-  const element = document.createElement(tagName);
+import { createElement as el } from "../src/dom/createElement";
 
-  if (options.className) {
-    element.className = options.className;
-  }
-
-  if (options.text !== undefined) {
-    element.textContent = options.text;
-  }
-
-  Object.entries(options.attributes ?? {}).forEach(([name, value]) => {
-    if (value === undefined || value === false) {
-      return;
-    }
-
-    if (value === true) {
-      element.setAttribute(name, "");
-      return;
-    }
-
-    element.setAttribute(name, String(value));
-  });
-
-  return element;
-}
+export { el };
 
 export function formatJson(value: unknown): string {
   return JSON.stringify(value, null, 2);

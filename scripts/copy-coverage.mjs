@@ -13,37 +13,6 @@ const coverageBadgeTarget = new URL("coverage.json", coverageBadgesTarget);
 const coverageTargetPath = fileURLToPath(coverageTarget);
 const coverageCanonicalBase = "https://danielemasone.github.io/form-schema-runtime/coverage/";
 const coverageDescription = "Vitest code coverage report for form-schema-runtime.";
-const responsiveCoverageCss = `
-
-/* GitHub Pages mobile guard for the generated Istanbul coverage report. */
-@media only screen and (max-width: 900px) {
-  html,
-  body,
-  .wrapper,
-  .pad1 {
-    min-width: 0;
-    max-width: 100%;
-    overflow-x: hidden;
-  }
-
-  .coverage-summary,
-  pre {
-    display: block;
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .coverage-summary {
-    white-space: nowrap;
-  }
-
-  table.coverage {
-    width: max-content;
-  }
-}
-`;
-
 function coverageColor(percentage) {
   if (percentage >= 90) {
     return "brightgreen";
@@ -128,7 +97,12 @@ function canonicalUrlFor(filePath) {
 
 async function addPageMetadata(filePath) {
   const canonicalUrl = canonicalUrlFor(filePath);
-  const html = await readFile(filePath, "utf8");
+  const html = (await readFile(filePath, "utf8"))
+    .replace("Filter:", '<label for="fileSearch">Filter:</label>')
+    .replace("Press <em>n", '<label><input id="shortcuts" type="checkbox"> Enable shortcuts</label> Press <em>n')
+    .replace('<table class="coverage-summary">', '<table class="coverage-summary" tabindex="0" aria-label="File coverage">')
+    .replace('<pre><table class="coverage">', '<div class="source-scroll" tabindex="0" role="region" aria-label="Source coverage"><table class="coverage">')
+    .replace("</table></pre>", "</table></div>");
   const metadata = [
     html.includes('name="description"') ? "" : `    <meta name="description" content="${coverageDescription}" />`,
     html.includes('rel="canonical"') ? "" : `    <link rel="canonical" href="${canonicalUrl}" />`
@@ -160,7 +134,21 @@ await cp(coverageSource, coverageTarget, {
   filter: (source) => path.basename(source) !== "coverage-summary.json"
 });
 await stat(coverageBaseCss);
-await appendFile(coverageBaseCss, responsiveCoverageCss);
+await appendFile(coverageBaseCss, await readFile(new URL("../site-docs/coverage.css", import.meta.url)));
+await appendFile(new URL("sorter.js", coverageTarget), await readFile(new URL("../site-docs/coverage.js", import.meta.url)));
+
+// Single-character navigation must be opt-in and respect reduced motion.
+const shortcuts = new URL("block-navigation.js", coverageTarget);
+const navigation = await readFile(shortcuts, "utf8");
+const listener = "window.addEventListener('keydown', jumpToCode);";
+if (!navigation.includes(listener)) throw new Error("Review Istanbul keyboard navigation before publishing.");
+await writeFile(shortcuts, navigation
+  .replace("behavior: 'smooth'", "behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'")
+  .replace(listener, `window.addEventListener("keydown", (event) => {
+    if (document.getElementById("shortcuts")?.checked && !event.ctrlKey && !event.altKey && !event.metaKey) {
+      jumpToCode(event);
+    }
+  });`));
 
 for (const htmlFile of await findHtmlFiles(coverageTargetPath)) {
   await addPageMetadata(htmlFile);

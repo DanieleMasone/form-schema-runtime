@@ -97,7 +97,7 @@ Rows with `Implemented` set to `no` are explicit non-goals for v1. Rows with `Im
 | error summary role and focus | yes | Accessibility Guide, Validation Guide | yes | yes | yes |
 | summary links focus invalid controls | yes | Accessibility Guide | yes | yes | yes |
 | keyboard navigation through native controls | yes | Accessibility Guide | yes | partial | yes |
-| automated axe scans of representative live forms | yes | Accessibility Guide | yes | two rendered states | Chromium |
+| automated axe scans of demo, consumers and generated pages | yes | Accessibility Guide | yes | both themes and representative states | Playwright |
 
 ## Security
 

@@ -19,7 +19,7 @@ export function validateForm(
   visibleFields: string[] = schema.fieldOrder
 ): FormValidationResult {
   const visibleFieldSet = new Set(visibleFields);
-  const errors: FieldErrors = {};
+  const errors: FieldErrors = Object.create(null);
 
   // Hidden conditional fields are skipped so stale required errors do not block submission.
   schema.fieldOrder.forEach((fieldName) => {
@@ -42,6 +42,6 @@ export function validateForm(
 
   return {
     valid: Object.keys(errors).length === 0,
-    errors
+    errors: { ...errors }
   };
 }

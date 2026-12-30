@@ -4,6 +4,12 @@
 
 The npm package provides an ESM entry with declarations for TypeScript Bundler, Node16 ESM, and NodeNext ESM resolution. The `form-schema-runtime/styles.css` import is for browser build tools that handle stylesheets. Use a stylesheet link when serving browser assets directly. Applications need a browser DOM to mount a form. CommonJS builds are outside the package contract.
 
+## Mounting and Accessibility
+
+Mount one instance per container and call `destroy()` before replacing it. The same schema can be used in several containers. Keep lookups within the host and use labels or the generated IDs. Set the page language and heading level for the embedding context. Keep diagnostics out of live regions and announce short submission results.
+
+React, Vue and Angular share example-only schema and renderer code. They still import the npm package independently. The examples currently exercise published 1.0.2, whose native field replacement can interrupt radio navigation and text editing. Check runtime changes separately with a packed candidate before changing consumer versions.
+
 ## Plain HTML and TypeScript
 
 HTML:

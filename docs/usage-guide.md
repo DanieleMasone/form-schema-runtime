@@ -127,7 +127,9 @@ form.setValues({
 });
 ```
 
-Unknown field names are ignored by the state layer. Setting values re-renders the form, updates conditional visibility, and triggers `onChange`.
+Unknown field names are ignored by the state layer. Setting values updates visible controls and conditional visibility and triggers `onChange`. Call `validate()` for fresh validation results after programmatic updates.
+
+Native controls stay mounted while editing. A blur marks a field touched and a value different from its initial value marks it dirty. A hidden field retains its state but leaves the tab order. If a visibility change removes the focused field, focus falls back to the submit action. Successful validation preserves focus. A keyboard reset keeps focus on the reset button and clears touched, dirty and error state.
 
 ## Validating Manually
 

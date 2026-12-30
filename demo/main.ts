@@ -189,7 +189,7 @@ const hero = createHero();
 const main = el("main", { className: "demo-main", attributes: { id: "main-content" } });
 const toolbar = el("section", {
   className: "demo-toolbar",
-  attributes: { id: "interactive-demo", "aria-labelledby": "demo-controls-title" }
+  attributes: { id: "interactive-demo", tabindex: -1, "aria-labelledby": "demo-controls-title" }
 });
 const toolbarHeading = el("h2", {
   className: "demo-visually-hidden",
@@ -326,7 +326,7 @@ function updateExplanation(): void {
   const summary = el("p", { className: "demo-example-summary", text: activeExample.summary });
   const featureList = el("div", {
     className: "demo-feature-tags",
-    attributes: { "aria-label": "Demonstrated features" }
+    attributes: { role: "group", "aria-label": "Demonstrated features" }
   });
 
   activeExample.features.forEach((feature) => {
@@ -351,7 +351,7 @@ function updateInspectors(state?: FormStateSnapshot): void {
   latestState = state ?? latestState;
   const visibleState = latestState ?? currentStateFallback();
 
-  schemaCode.textContent = formatJson(activeExample.schema);
+
   inspectorContent = {
     values: formatJson(visibleState.values),
     state: formatJson({
@@ -373,6 +373,7 @@ function renderActiveForm(): void {
   activeInspector = "values";
   statusText.textContent = "Ready";
   updateExplanation();
+  schemaCode.textContent = formatJson(activeExample.schema);
 
   form = createForm({
     container: formPanel.body,
@@ -391,7 +392,8 @@ function renderActiveForm(): void {
       }
     },
     onChange(_values, state) {
-      statusText.textContent = state.dirtyFields.length > 0 ? "Unsaved changes" : "Ready";
+      const status = state.dirtyFields.length > 0 ? "Unsaved changes" : "Ready";
+      if (statusText.textContent !== status) statusText.textContent = status;
       updateInspectors(state);
     },
     onSubmit(values, state) {
@@ -417,6 +419,14 @@ function renderActiveForm(): void {
     }
   });
 
+  formPanel.body.querySelector(".fsr-title")?.setAttribute("aria-level", "3");
+  // Only the host knows whose information a field collects.
+  for (const [name, purpose] of Object.entries({
+    firstName: "given-name", lastName: "family-name", email: "email",
+    billingName: "billing name", billingEmail: "billing email", paymentToken: "off"
+  })) {
+    formPanel.body.querySelector(`[name="${name}"]`)?.setAttribute("autocomplete", purpose);
+  }
   updateInspectors();
 }
 

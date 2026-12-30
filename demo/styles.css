@@ -9,7 +9,7 @@
   --demo-accent: #0f6c67;
   --demo-accent-strong: #174f78;
   --demo-accent-contrast: #ffffff;
-  --demo-focus: #f1a33c;
+  --demo-focus: #ac5700;
   --demo-code-bg: #18211e;
   --demo-code-text: #eaf3ef;
   --demo-radius: 8px;
@@ -228,7 +228,7 @@ pre[tabindex]:focus-visible {
   color: var(--demo-text);
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: 0.82rem;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .demo-capabilities {
@@ -295,9 +295,12 @@ pre[tabindex]:focus-visible {
 }
 
 .demo-control select {
+  height: max(2.75rem, 1lh + 1rem + 2px);
+  width: 100%;
+  min-width: 0;
   min-height: 2.75rem;
   padding: 0.45rem 0.6rem;
-  border: 1px solid var(--demo-border);
+  border: 1px solid var(--fsr-color-border-strong);
   border-radius: 6px;
   background: var(--demo-surface);
   color: var(--demo-text);
@@ -312,6 +315,8 @@ pre[tabindex]:focus-visible {
 }
 
 .demo-switch input {
+  min-width: 24px;
+  min-height: 24px;
   width: 1.2rem;
   height: 1.2rem;
   margin: 0;
@@ -330,7 +335,7 @@ pre[tabindex]:focus-visible {
 }
 
 .demo-status-label {
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .demo-status-value {
@@ -341,7 +346,7 @@ pre[tabindex]:focus-visible {
 
 .demo-workspace {
   display: grid;
-  grid-template-columns: minmax(22rem, 0.95fr) minmax(24rem, 1.05fr);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   gap: var(--demo-gap);
   padding-block: 1rem 2rem;
 }
@@ -443,6 +448,7 @@ pre[tabindex]:focus-visible {
 }
 
 .demo-inspector-tab {
+  overflow-wrap: anywhere;
   min-width: 0;
   min-height: 2.5rem;
   padding: 0.4rem;
@@ -658,4 +664,19 @@ pre[tabindex]:focus-visible {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
+}
+
+.demo-shell {
+  overflow-wrap: anywhere;
+}
+
+.demo-inspector-code:focus-visible,
+.demo-schema-inspector pre:focus-visible {
+  outline-color: #ffc269;
+  outline-offset: -4px;
+}
+
+@media (forced-colors: active) {
+  .demo-shell :focus-visible { outline-color: Highlight; }
+  .demo-inspector-tab[aria-selected="true"] { border-color: Highlight; }
 }

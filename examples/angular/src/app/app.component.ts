@@ -8,94 +8,13 @@ import {
   type ElementRef,
   type OnDestroy
 } from "@angular/core";
+import { accessSchema, companyEmail, departmentBadgeRenderer, formatState, identifyRequester } from "../../../access";
 import {
   createForm,
-  type FieldRenderer,
   type FormInstance,
-  type FormSchema,
   type FormStateSnapshot,
   type FormValues
 } from "form-schema-runtime";
-
-function formatState(state: FormStateSnapshot): string {
-  return JSON.stringify(
-    {
-      isValid: state.isValid,
-      dirtyFields: state.dirtyFields,
-      touchedFields: state.touchedFields,
-      visibleFields: state.visibleFields
-    },
-    null,
-    2
-  );
-}
-
-const departmentBadgeRenderer: FieldRenderer = (context) => {
-  const shell = document.createElement("div");
-  shell.className = `${context.classPrefix}-field department-field`;
-
-  const label = document.createElement("span");
-  label.id = `${context.inputId}-label`;
-  label.className = `${context.classPrefix}-label`;
-  label.textContent = context.field.required ? `${context.field.label} *` : context.field.label;
-  shell.append(label);
-
-  if (context.field.helpText) {
-    const help = document.createElement("p");
-    help.id = context.helpId;
-    help.className = `${context.classPrefix}-help`;
-    help.textContent = context.field.helpText;
-    shell.append(help);
-  }
-
-  const group = document.createElement("div");
-  group.className = "department-picker";
-  group.setAttribute("role", "radiogroup");
-  group.setAttribute("aria-labelledby", label.id);
-
-  if (context.describedBy) {
-    group.setAttribute("aria-describedby", context.describedBy);
-  }
-
-  context.field.options?.forEach((option, index) => {
-    const optionId = `${context.inputId}-${index}`;
-    const optionShell = document.createElement("div");
-    optionShell.className = "department-choice";
-    const input = document.createElement("input");
-    input.id = optionId;
-    input.className = "department-input";
-    input.type = "radio";
-    input.name = context.field.name;
-    input.value = String(option.value);
-    input.required = context.field.required ?? false;
-    input.checked = String(context.value ?? "") === String(option.value);
-    input.setAttribute("aria-invalid", context.errors.length > 0 ? "true" : "false");
-
-    const optionLabel = document.createElement("label");
-    optionLabel.className = "department-option";
-    optionLabel.htmlFor = optionId;
-    optionLabel.textContent = option.label;
-
-    context.events.listen(input, "change", () => context.setValue(String(option.value)));
-    context.events.listen(input, "blur", () => context.markTouched());
-
-    optionShell.append(input, optionLabel);
-    group.append(optionShell);
-  });
-
-  shell.append(group);
-
-  if (context.errors.length > 0) {
-    const error = document.createElement("p");
-    error.id = context.errorId;
-    error.className = `${context.classPrefix}-error`;
-    error.role = "alert";
-    error.textContent = context.errors[0];
-    shell.append(error);
-  }
-
-  return shell;
-};
 
 @Component({
   selector: "app-root",
@@ -122,7 +41,7 @@ const departmentBadgeRenderer: FieldRenderer = (context) => {
       </nav>
     </header>
 
-    <main id="example-content" class="example-shell">
+    <main id="example-content" tabindex="-1" class="example-shell">
       <p class="integration-note">
         <strong>Integration pattern:</strong> mount after the view exists, keep Angular state at the page
         boundary, and destroy the runtime in <code>ngOnDestroy</code>.
@@ -132,13 +51,14 @@ const departmentBadgeRenderer: FieldRenderer = (context) => {
         <div #formHost></div>
       </section>
 
+      <p role="status">{{ status }}</p>
       <section class="output-grid" aria-label="Example output">
-        <article class="result-panel" aria-live="polite">
+        <article class="result-panel">
           <h2>Submit result</h2>
           <pre tabindex="0">{{ submitResultText }}</pre>
         </article>
 
-        <article class="result-panel" aria-live="polite">
+        <article class="result-panel">
           <h2>Runtime state</h2>
           <pre tabindex="0">{{ stateSummaryText }}</pre>
         </article>
@@ -155,124 +75,45 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private form: FormInstance | null = null;
   private readonly changeDetector = inject(ChangeDetectorRef);
 
-  private readonly schema: FormSchema = {
-    id: "angular-enterprise-access",
-    title: "Enterprise access request",
-    description: "A compact schema-driven access workflow rendered inside an Angular-owned page shell.",
-    submitLabel: "Submit request",
-    resetLabel: "Clear",
-    fields: [
-      {
-        type: "text",
-        name: "sourceSystem",
-        label: "Source system",
-        readonly: true,
-        defaultValue: "Identity Portal"
-      },
-      {
-        type: "text",
-        name: "requesterName",
-        label: "Requester name",
-        required: true,
-        minLength: 2
-      },
-      {
-        type: "email",
-        name: "requesterEmail",
-        label: "Work email",
-        required: true,
-        validators: ["companyEmail"],
-        helpText: "Use an @example.com address for this demo."
-      },
-      {
-        type: "select",
-        name: "accessType",
-        label: "Access type",
-        required: true,
-        defaultValue: "standard",
-        options: [
-          { label: "Standard application access", value: "standard" },
-          { label: "Privileged production access", value: "privileged" }
-        ]
-      },
-      {
-        type: "radio",
-        name: "role",
-        label: "Requested role",
-        required: true,
-        defaultValue: "auditor",
-        options: [
-          { label: "Auditor", value: "auditor" },
-          { label: "Operator", value: "operator" },
-          { label: "Administrator", value: "administrator" }
-        ]
-      },
-      {
-        type: "departmentBadge",
-        name: "department",
-        label: "Department",
-        required: true,
-        defaultValue: "security",
-        helpText: "Rendered by a custom field renderer registered by the Angular host.",
-        options: [
-          { label: "Security", value: "security" },
-          { label: "Finance", value: "finance" },
-          { label: "Operations", value: "operations" }
-        ]
-      },
-      {
-        type: "checkbox",
-        name: "requiresAdminApproval",
-        label: "I understand privileged access requires administrator approval"
-      },
-      {
-        type: "textarea",
-        name: "businessJustification",
-        label: "Privileged access justification",
-        required: true,
-        minLength: 20,
-        visibleWhen: { field: "accessType", equals: "privileged" },
-        helpText: "Visible only when privileged access is selected."
-      }
-    ]
-  };
+  private readonly schema = accessSchema("Angular");
+  protected status = "";
 
   ngAfterViewInit(): void {
     // Angular owns this host element and surrounding UI. The runtime owns only
     // the DOM inside #formHost, so this component should not wrap each runtime
     // field in Angular Reactive Forms controls.
+    const container = this.formHost.nativeElement;
     this.form = createForm({
-      container: this.formHost.nativeElement,
+      container,
       schema: this.schema,
-      validators: {
-        companyEmail(value) {
-          if (!value) {
-            return null;
-          }
-
-          return String(value).toLowerCase().endsWith("@example.com")
-            ? null
-            : "Use your @example.com work email.";
-        }
-      },
+      validators: { companyEmail },
       renderers: {
         departmentBadge: departmentBadgeRenderer
       },
       onChange: (_values, state) => {
+        identifyRequester(container);
+        this.status = "";
         this.updateStateSummary(state);
       },
       onSubmit: (values, state) => {
+        identifyRequester(container);
+        this.status = "Request submitted.";
         this.updateSubmitResult(values, state);
       },
       onValidationError: (_errors, state) => {
+        identifyRequester(container);
+        this.status = "";
         this.submitResultText = "Submit a valid form.";
         this.updateStateSummary(state);
       },
       onReset: (state) => {
+        identifyRequester(container);
+        this.status = "Form cleared.";
         this.submitResultText = "Submit a valid form.";
         this.updateStateSummary(state);
       }
     });
+    identifyRequester(container);
   }
 
   ngOnDestroy(): void {

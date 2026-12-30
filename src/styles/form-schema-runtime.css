@@ -4,7 +4,7 @@
   --fsr-color-text: #172033;
   --fsr-color-muted: #5f6b7a;
   --fsr-color-border: #c9d3df;
-  --fsr-color-border-strong: #8ea0b4;
+  --fsr-color-border-strong: #74859a;
   --fsr-color-primary: #166a6f;
   --fsr-color-primary-contrast: #ffffff;
   --fsr-color-danger: #b42318;
@@ -16,6 +16,8 @@
 }
 
 .fsr-form {
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: var(--fsr-spacing);
   color: var(--fsr-color-text);
@@ -73,6 +75,7 @@
 }
 
 .fsr-control {
+  min-width: 0;
   box-sizing: border-box;
   width: 100%;
   min-height: 2.45rem;
@@ -84,9 +87,12 @@
   font: inherit;
 }
 
+.fsr-button:focus,
+.fsr-error-summary:focus,
+.fsr-error-summary a:focus,
 .fsr-control:focus,
 .fsr-choice-input:focus {
-  outline: 3px solid color-mix(in srgb, var(--fsr-color-primary) 32%, transparent);
+  outline: 3px solid var(--fsr-color-primary);
   outline-offset: 2px;
 }
 
@@ -163,7 +169,32 @@
   color: var(--fsr-color-primary-contrast);
 }
 
-.fsr-button:focus {
-  outline: 3px solid color-mix(in srgb, var(--fsr-color-primary) 32%, transparent);
-  outline-offset: 2px;
+.fsr-control::placeholder {
+  color: var(--fsr-color-muted);
+  opacity: 1;
+}
+
+.fsr-choice-input,
+.fsr-control[type="checkbox"] {
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 24px;
+  min-width: 24px;
+  margin: 0;
+  accent-color: var(--fsr-color-primary);
+}
+
+.fsr-error-summary-list li {
+  line-height: max(1.6em, 24px);
+}
+
+@media (forced-colors: active) {
+  .fsr-form :focus {
+    outline-color: Highlight;
+  }
+}
+
+/* WebKit can ignore min-height on a native desktop select. */
+select.fsr-control {
+  height: max(2.45rem, 1lh + 1rem + 2px);
 }

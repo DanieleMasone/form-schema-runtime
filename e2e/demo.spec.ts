@@ -1,8 +1,10 @@
+import { tabForward } from "./keyboard";
 import { expect, type Page, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import packageMetadata from "../package.json" with { type: "json" };
 
 const supportedViewports = [
+  { width: 320, height: 640 },
   { width: 390, height: 844 },
   { width: 430, height: 932 },
   { width: 768, height: 1024 },
@@ -373,6 +375,13 @@ test("live inspector updates and supports keyboard tab selection", async ({ page
   await expect(page.getByRole("tab", { name: "State" })).toBeFocused();
   await expect(page.getByRole("tab", { name: "State" })).toHaveAttribute("aria-selected", "true");
   await expect(inspector).toContainText('"dirtyFields": [');
+  for (const [key, name] of [["End", "Submit"], ["ArrowRight", "Values"], ["ArrowLeft", "Submit"], ["Home", "Values"]]) {
+    await page.keyboard.press(key);
+    const tab = page.getByRole("tab", { name });
+    await expect(tab).toBeFocused();
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+    await expect(inspector).toHaveAccessibleName(name);
+  }
 });
 
 test("required validation, error summary focus, and conditional fields work", async ({ page }) => {
@@ -433,17 +442,17 @@ test("reset and dark mode update the demo", async ({ page }) => {
 test("keyboard navigation exposes skip, controls, and inspector focus", async ({ page }) => {
   await page.goto("/");
 
-  await page.keyboard.press("Tab");
+  await tabForward(page);
   const skipLink = page.getByRole("link", { name: "Skip to interactive demo" });
   await expect(skipLink).toBeFocused();
   const outlineStyle = await skipLink.evaluate((element) => getComputedStyle(element).outlineStyle);
   expect(outlineStyle).not.toBe("none");
 
   for (let index = 0; index < 10; index += 1) {
-    await page.keyboard.press("Tab");
+    await tabForward(page);
   }
   await expect(page.getByLabel("Example schema")).toBeFocused();
-  await page.keyboard.press("Tab");
+  await tabForward(page);
   await expect(page.getByLabel("Dark mode")).toBeFocused();
 });
 

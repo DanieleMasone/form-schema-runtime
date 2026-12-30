@@ -7,6 +7,7 @@
   "excludeProtected": true,
   "excludeInternal": true,
   "includeVersion": true,
+  "customCss": "site-docs/api.css",
   "favicon": "site-docs/public/favicon.svg",
   "hostedBaseUrl": "https://danielemasone.github.io/form-schema-runtime/api/",
   "navigationLinks": {

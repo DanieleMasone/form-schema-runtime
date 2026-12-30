@@ -37,6 +37,9 @@
 - Error summary links must focus invalid controls.
 - Prefer native controls over custom widgets.
 - Required fields must be communicated through visible text and native attributes.
+- Preserve native input identity during editing, including composition, selection and incomplete numeric values. Test multiple mounted schemas and conditional focus changes.
+- Keep error targets instance-scoped and diagnostic JSON outside live regions. Check contrast, keyboard use and 320 CSS pixel reflow on the generated site. Automated scans alone cannot certify WCAG conformance.
+- Keep shared example logic in `examples/access.ts` and consumer type declarations inside each app. Verify candidate tarballs separately from the published example lockfiles.
 
 ## Security and DOM Safety
 

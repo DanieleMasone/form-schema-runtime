@@ -17,7 +17,7 @@ const schema: FormSchema = {
 
 | Property | Required | Description |
 | --- | --- | --- |
-| `id` | yes | Stable schema identifier used for generated DOM IDs. |
+| `id` | yes | Stable schema identifier used for generated DOM IDs. Collisions receive per-instance suffixes. |
 | `fields` | yes | Top-level fields and sections. |
 | `title` | no | Form heading. |
 | `description` | no | Safe text rendered below the title. |
@@ -410,3 +410,9 @@ Use `radio` for a small list of mutually exclusive visible choices.
 ```
 
 Radio groups render with `role="radiogroup"` and a labelled group.
+
+## Input Purpose and Identifiers
+
+Use unique field names. Punctuation, case or non-Latin characters can yield identical normalized strings. State keys remain the original names and the runtime disambiguates generated IDs. The optional schema field ID is metadata. Use the renderer context for DOM references.
+
+The schema has no generic attribute forwarding or autocomplete property. Use a host integration or custom renderer to assign explicit HTML autocomplete tokens when the field collects information about the user. Include useful format instructions and describe required markers in the surrounding page.

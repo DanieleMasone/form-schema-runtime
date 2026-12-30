@@ -1,3 +1,4 @@
+import { normalizeId } from "../dom/ids.js";
 import type {
   FieldSchema,
   FormSchema,
@@ -12,14 +13,6 @@ import type {
 
 function isSection(node: SchemaNode): node is SectionSchema {
   return node.type === "section";
-}
-
-function normalizeId(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9_-]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 }
 
 function defaultValueForField(field: FieldSchema) {
@@ -113,7 +106,7 @@ export function normalizeSchema(schema: FormSchema): NormalizedFormSchema {
 }
 
 export function getInitialValues(schema: NormalizedFormSchema, values: FormValues = {}): FormValues {
-  const initialValues: FormValues = {};
+  const initialValues: FormValues = Object.create(null);
 
   schema.fieldOrder.forEach((fieldName) => {
     const field = schema.fieldMap.get(fieldName);
@@ -123,7 +116,7 @@ export function getInitialValues(schema: NormalizedFormSchema, values: FormValue
     }
 
     initialValues[fieldName] =
-      values[fieldName] !== undefined ? values[fieldName] : defaultValueForField(field);
+      Object.hasOwn(values, fieldName) && values[fieldName] !== undefined ? values[fieldName] : defaultValueForField(field);
   });
 
   return initialValues;

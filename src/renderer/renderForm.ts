@@ -1,23 +1,21 @@
 import { evaluateCondition } from "../conditions/evaluateCondition.js";
 import { createElement } from "../dom/createElement.js";
-import { createErrorSummaryId, createFieldDomId } from "../dom/ids.js";
+import { createFormIds } from "../dom/ids.js";
+import { createEventRegistry } from "../dom/events.js";
 import type { EventRegistry } from "../dom/events.js";
 import type {
   FieldValue,
   FormStateSnapshot,
-  NormalizedField,
   NormalizedFormSchema,
   NormalizedSchemaNode,
   NormalizedSection
 } from "../schema/types.js";
-import { builtInRenderers, createDefaultFieldContext } from "./renderField.js";
+import { builtInRenderers, createDefaultFieldContext, updateNativeField } from "./renderField.js";
 import type { RendererRegistry } from "./rendererRegistry.js";
 
 export interface RenderFormOptions {
   schema: NormalizedFormSchema;
-  state: FormStateSnapshot;
   classPrefix: string;
-  events: EventRegistry;
   registry: RendererRegistry;
   onSubmit(): void;
   onReset(): void;
@@ -49,11 +47,15 @@ export function collectVisibleFields(
   });
 }
 
-function renderErrorSummary(options: RenderFormOptions): HTMLElement | null {
-  const entries = Object.entries(options.state.errors).filter(([fieldName]) =>
-    options.state.visibleFields.includes(fieldName)
-  );
-
+function renderErrorSummary(
+  options: RenderFormOptions,
+  state: FormStateSnapshot,
+  id: string,
+  targets: Map<string, HTMLElement>,
+  events: EventRegistry,
+  announce: boolean
+): HTMLElement | null {
+  const entries = state.visibleFields.filter((name) => Object.hasOwn(state.errors, name));
   if (entries.length === 0) {
     return null;
   }
@@ -61,8 +63,9 @@ function renderErrorSummary(options: RenderFormOptions): HTMLElement | null {
   const summary = createElement("div", {
     className: `${options.classPrefix}-error-summary`,
     attributes: {
-      id: createErrorSummaryId(options.schema.id, options.classPrefix),
-      role: "alert",
+      id,
+      role: announce ? "alert" : "group",
+      "aria-label": "There is a problem with this form",
       tabindex: "-1"
     }
   });
@@ -72,23 +75,18 @@ function renderErrorSummary(options: RenderFormOptions): HTMLElement | null {
   });
   const list = createElement("ul", { className: `${options.classPrefix}-error-summary-list` });
 
-  entries.forEach(([fieldName, messages]) => {
-    const field = options.schema.fieldMap.get(fieldName);
-
-    if (!field || messages.length === 0) {
-      return;
-    }
-
+  entries.forEach((name) => {
+    const field = options.schema.fieldMap.get(name)!;
+    const target = targets.get(name)!;
     const item = createElement("li");
-    const inputId = createFieldDomId(options.schema.id, field.name, options.classPrefix);
     const link = createElement("a", {
-      text: `${field.label}: ${messages[0]}`,
-      attributes: { href: `#${inputId}` }
+      text: `${field.label}: ${state.errors[name][0]}`,
+      attributes: { href: `#${target.id}` }
     });
 
-    options.events.listen(link, "click", (event) => {
+    events.listen(link, "click", (event) => {
       event.preventDefault();
-      document.getElementById(inputId)?.focus();
+      targets.get(name)?.focus();
     });
 
     item.append(link);
@@ -99,69 +97,94 @@ function renderErrorSummary(options: RenderFormOptions): HTMLElement | null {
   return summary;
 }
 
-function renderField(field: NormalizedField, options: RenderFormOptions): HTMLElement {
-  const renderer = options.registry.get(field.type) ?? builtInRenderers[field.type];
-
-  if (!renderer) {
-    throw new Error(`No renderer registered for field type "${field.type}".`);
-  }
-
-  return renderer(
-    createDefaultFieldContext(
-      field,
-      options.schema,
-      options.state,
-      options.classPrefix,
-      options.events,
-      options.onValueChange,
-      options.onTouched
-    )
-  );
+function focusTarget(root: HTMLElement, id: string): HTMLElement {
+  if (root.id === id) return root;
+  const control = Array.from(root.querySelectorAll<HTMLElement>("[id]")).find((child) => child.id === id);
+  return control ?? root.querySelector<HTMLElement>("input:checked")
+    ?? root.querySelector<HTMLElement>("input, select, textarea, button, [tabindex]") ?? root;
 }
 
-function renderNode(node: NormalizedSchemaNode, options: RenderFormOptions): HTMLElement | null {
-  if (!evaluateCondition(node.visibleWhen, options.state.values)) {
-    return null;
-  }
+type Refresh = (state: FormStateSnapshot, visible: Set<string>, writeValues: boolean) => void;
 
-  if (!isSection(node)) {
-    return renderField(node, options);
-  }
+/** Keep the form, actions and native fields mounted across edits and validation. */
+export function renderForm(options: RenderFormOptions) {
+  const { schema, classPrefix, registry } = options;
+  const ids = createFormIds(schema, classPrefix);
+  const events = createEventRegistry();
+  const summaryEvents = createEventRegistry();
+  const targets = new Map<string, HTMLElement>();
+  const updates: Refresh[] = [];
+  const listeners: EventRegistry[] = [events, summaryEvents];
+  const summarySlot = document.createComment("errors");
+  let summary: HTMLElement | null = null;
 
-  const section = createElement("fieldset", { className: `${options.classPrefix}-section` });
-  const legend = createElement("legend", { className: `${options.classPrefix}-section-title`, text: node.title });
-
-  section.append(legend);
-
-  if (node.description) {
-    section.append(
-      createElement("p", { className: `${options.classPrefix}-section-description`, text: node.description })
-    );
-  }
-
-  node.fields.forEach((child) => {
-    const renderedChild = renderNode(child, options);
-
-    if (renderedChild) {
-      section.append(renderedChild);
+  function mount(parent: HTMLElement, node: NormalizedSchemaNode): void {
+    // A fixed insertion point preserves schema order without moving adjacent controls.
+    const slot = document.createComment("field");
+    parent.append(slot);
+    if (isSection(node)) {
+      const section = createElement("fieldset", { className: `${classPrefix}-section` });
+      section.append(createElement("legend", { className: `${classPrefix}-section-title`, text: node.title }));
+      if (node.description) {
+        section.append(createElement("p", { className: `${classPrefix}-section-description`, text: node.description }));
+      }
+      updates.push(({ values }) => {
+        if (!evaluateCondition(node.visibleWhen, values)) section.remove();
+        else if (!section.parentNode) slot.after(section);
+      });
+      node.fields.forEach((child) => mount(section, child));
+      return;
     }
-  });
 
-  return section;
-}
+    const custom = registry.get(node.type);
+    const fieldEvents = createEventRegistry();
+    listeners.push(fieldEvents);
+    let root: HTMLElement | undefined;
+    let message: string | undefined;
+    updates.push((state, visible, writeValues) => {
+      if (!visible.has(node.name)) {
+        fieldEvents.cleanup();
+        root?.remove();
+        root = undefined;
+        targets.delete(node.name);
+        return;
+      }
 
-export function renderForm(options: RenderFormOptions): HTMLFormElement {
+      const nextMessage = Object.hasOwn(state.errors, node.name) ? state.errors[node.name][0] : undefined;
+      if (root && !custom && !writeValues && message === nextMessage) return;
+
+      const context = createDefaultFieldContext(
+        node, schema, state, classPrefix, ids.field(node.name), fieldEvents, options.onValueChange, options.onTouched
+      );
+      if (custom) {
+        fieldEvents.cleanup();
+        const next = custom(context);
+        if (root !== next) root?.remove();
+        root = next;
+      } else {
+        const first = !root;
+        if (!Object.hasOwn(builtInRenderers, node.type)) {
+          throw new Error(`No renderer registered for field type "${node.type}".`);
+        }
+        root ??= builtInRenderers[node.type](context);
+        updateNativeField(root, context, first || writeValues);
+        message = nextMessage;
+      }
+      if (root.parentNode !== parent) slot.after(root);
+      targets.set(node.name, focusTarget(root, context.inputId));
+    });
+  }
+
   const form = createElement("form", {
     className: `${options.classPrefix}-form`,
     attributes: { novalidate: true }
   });
-  const summary = renderErrorSummary(options);
 
-  options.events.listen(form, "submit", (event) => {
+  events.listen(form, "submit", (event) => {
     event.preventDefault();
     options.onSubmit();
   });
-  options.events.listen(form, "reset", (event) => {
+  events.listen(form, "reset", (event) => {
     event.preventDefault();
     options.onReset();
   });
@@ -176,17 +199,8 @@ export function renderForm(options: RenderFormOptions): HTMLFormElement {
     );
   }
 
-  if (summary) {
-    form.append(summary);
-  }
-
-  options.schema.fields.forEach((node) => {
-    const renderedNode = renderNode(node, options);
-
-    if (renderedNode) {
-      form.append(renderedNode);
-    }
-  });
+  form.append(summarySlot);
+  schema.fields.forEach((node) => mount(form, node));
 
   const actions = createElement("div", { className: `${options.classPrefix}-actions` });
   actions.append(
@@ -203,5 +217,40 @@ export function renderForm(options: RenderFormOptions): HTMLFormElement {
   );
   form.append(actions);
 
-  return form;
+  return {
+    form,
+    update(state: FormStateSnapshot, writeValues = false, announce = false) {
+      const active = document.activeElement;
+      const ownedFocus = active instanceof HTMLElement && form.contains(active);
+      const selection = ownedFocus && (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement)
+        && active.selectionStart !== null
+        ? [active.selectionStart, active.selectionEnd, active.selectionDirection] as const
+        : null;
+      const visible = new Set(state.visibleFields);
+      updates.forEach((refresh) => refresh(state, visible, writeValues));
+      summaryEvents.cleanup();
+      summary?.remove();
+      summary = renderErrorSummary(options, state, ids.summary, targets, summaryEvents, announce);
+      if (summary) summarySlot.after(summary);
+
+      // Custom controls can be replaced. If a condition removed the field,
+      // return to a stable action instead of dropping focus onto the document.
+      if (ownedFocus && !form.contains(active) && !announce) {
+        const replacement = Array.from(form.querySelectorAll<HTMLElement>("[id]")).find((el) => el.id === active.id);
+        const field = targets.get(active.getAttribute("name") ?? "");
+        (replacement ?? field ?? actions.querySelector("button")!).focus();
+        if (selection && (replacement instanceof HTMLInputElement || replacement instanceof HTMLTextAreaElement)
+          && replacement.selectionStart !== null) {
+          replacement.setSelectionRange(selection[0], selection[1], selection[2] ?? "none");
+        }
+      }
+    },
+    focusSummary() {
+      summary?.focus();
+    },
+    destroy() {
+      listeners.forEach((listener) => listener.cleanup());
+      ids.release();
+    }
+  };
 }

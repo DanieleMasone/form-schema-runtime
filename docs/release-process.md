@@ -10,7 +10,7 @@ The published npm history is:
 - `0.1.0` was published manually.
 - `0.1.1` was published through the GitHub Release workflow with npm Trusted Publishing/OIDC.
 - `1.0.0` is the first stable npm release.
-- `1.0.1` was published before the `1.0.2` declaration-fix candidate was prepared. Check `npm view form-schema-runtime dist-tags` for the current registry state.
+- `1.0.1` and `1.0.2` are published. The three example lockfiles target `1.0.2`. Check `npm view form-schema-runtime dist-tags` for the current registry state.
 
 npm package versions are immutable. Re-running an existing release workflow cannot overwrite an already published version such as `form-schema-runtime@0.1.0` or `form-schema-runtime@0.1.1`; npm will reject the publish with an error that the version was previously published.
 
@@ -233,15 +233,17 @@ After the intended version is available on npm, update each published-package co
 
 ```bash
 npm view form-schema-runtime@1.0.2 version
-npm --prefix examples/react-vite install form-schema-runtime@1.0.2
-npm --prefix examples/vue-vite install form-schema-runtime@1.0.2
-npm --prefix examples/angular install form-schema-runtime@1.0.2
+npm --prefix examples/react-vite install --save-exact form-schema-runtime@1.0.2
+npm --prefix examples/vue-vite install --save-exact form-schema-runtime@1.0.2
+npm --prefix examples/angular install --save-exact form-schema-runtime@1.0.2
 npm run test:coverage
 npm run build
 npm run build:examples
 npm run test:examples
 npm run test:e2e
 ```
+
+For runtime changes, also install a freshly packed tarball in temporary consumer copies, run the three builds and verify keyboard behavior separately. Keep tarball paths out of committed manifests and lockfiles. Review the [accessibility checks](accessibility-guide.md) and manual assistive technology gaps before release.
 
 Check that each example lockfile resolves `form-schema-runtime` to `1.0.2` from the registry. Before publication, keep the examples on their last published lockfile versions.
 

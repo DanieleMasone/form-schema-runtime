@@ -21,7 +21,7 @@ The distributed stylesheet defines these variables:
 | `--fsr-color-text` | `#172033` | Primary text. |
 | `--fsr-color-muted` | `#5f6b7a` | Descriptions and help text. |
 | `--fsr-color-border` | `#c9d3df` | Section borders. |
-| `--fsr-color-border-strong` | `#8ea0b4` | Control and secondary button borders. |
+| `--fsr-color-border-strong` | `#74859a` | Control and secondary button borders. |
 | `--fsr-color-primary` | `#166a6f` | Primary button and focus treatment. |
 | `--fsr-color-primary-contrast` | `#ffffff` | Text on the primary button. |
 | `--fsr-color-danger` | `#b42318` | Invalid states, errors, and error-summary links. |
@@ -224,7 +224,6 @@ export const moneyRenderer: FieldRenderer = (context) => {
     const error = document.createElement("p");
     error.id = context.errorId;
     error.className = `${context.classPrefix}-error`;
-    error.role = "alert";
     error.textContent = context.errors[0];
     shell.append(error);
   }
@@ -255,7 +254,9 @@ context.events.listen(input, "blur", () => {
 });
 ```
 
-The runtime removes registered listeners before re-rendering and during `destroy()`.
+The runtime removes registered listeners before refreshing a custom renderer, when a conditional field disappears and during `destroy()`. Re-register handlers on every invocation, even when returning the same element. Use the context IDs on focusable controls and avoid an alert on each error. Keep draft numeric text and IME composition in a stable input.
+
+Test every palette on its actual background. Aim for at least 4.5:1 for normal text and 3:1 for the identifying border and focus outline. The default focus color uses the opaque primary token. Preserve native focus cues in forced colors.
 
 ## Accessibility Responsibilities
 

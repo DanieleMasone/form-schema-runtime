@@ -8,7 +8,7 @@
   --example-border: #ccd5cf;
   --example-accent: #0f6c67;
   --example-accent-soft: #edf8f6;
-  --example-focus: #c56800;
+  --example-focus: #ac5700;
 }
 
 * {
@@ -173,6 +173,8 @@ pre[tabindex]:focus-visible {
 }
 
 .department-input {
+  min-width: 24px;
+  min-height: 24px;
   width: 1.15rem;
   height: 1.15rem;
   margin: 0;
@@ -255,4 +257,34 @@ pre[tabindex]:focus-visible {
   .output-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* The public 1.0.2 stylesheet uses a translucent control outline. */
+.runtime-theme :focus,
+.example-shell:focus {
+  outline: 3px solid var(--example-focus);
+  outline-offset: 2px;
+}
+
+.runtime-theme .fsr-control[type="checkbox"],
+.runtime-theme .fsr-choice-input {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
+  accent-color: var(--example-accent);
+}
+
+.runtime-theme .fsr-error-summary-list li { line-height: max(1.6em, 24px); }
+body { overflow-wrap: anywhere; }
+.runtime-theme .fsr-control { min-width: 0; }
+
+@media (forced-colors: active) {
+  .example-shell :focus, .department-input:focus-visible + .department-option { outline-color: Highlight; }
+  .department-input:checked + .department-option { border-color: Highlight; }
+}
+
+/* WebKit can ignore min-height on a native desktop select. */
+select.fsr-control {
+  height: max(2.45rem, 1lh + 1rem + 2px);
 }

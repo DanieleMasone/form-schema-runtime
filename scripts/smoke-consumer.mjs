@@ -105,6 +105,7 @@ function typecheckConsumer() {
         module,
         moduleResolution,
         strict: true,
+        skipLibCheck: false,
         noEmit: true,
         types: [],
         noUncheckedSideEffectImports: true

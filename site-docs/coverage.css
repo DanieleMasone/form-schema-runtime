@@ -1,0 +1,38 @@
+/* Keep Istanbul's line numbers aligned with source at larger text sizes. */
+.coverage-summary, .source-scroll {
+  display: block;
+  max-width: 100%;
+  overflow: auto;
+  white-space: nowrap;
+}
+table.coverage { width: max-content; }
+.coverage td, .coverage pre {
+  font: 0.875rem/max(1.6em, 24px) Consolas, "Liberation Mono", monospace;
+  white-space: pre;
+}
+.line-count a[href] { display: inline-block; min-width: 24px; }
+.quiet, .ignore-none { color: #494949; }
+a, .quiet a { color: #004d84; opacity: 1; text-decoration: underline; }
+.com { color: #454545 !important; }
+.str, .atv { color: #005921; }
+.cstat-no, .fstat-no, .cbranch-no { text-decoration: underline dashed; }
+.highlighted, .highlighted * { background: #ffe599 !important; color: #161616 !important; }
+.coverage-summary td.empty { opacity: 1; color: #444; }
+.coverage-summary button {
+  min-height: 24px;
+  min-width: 24px;
+  padding: 2px;
+  background: transparent;
+  color: #004d84;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  border: 0;
+}
+:focus-visible { outline: 3px solid #005581; outline-offset: 1px; }
+.line-count a:focus-visible { outline-offset: -2px; }
+#fileSearch { min-height: 28px; max-width: 100%; border: 1px solid #525252; }
+#shortcuts { width: 24px; height: 24px; vertical-align: middle; }
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+}
