@@ -6,6 +6,8 @@ const coverageSource = new URL("../coverage/", import.meta.url);
 const coverageTarget = new URL("../dist-demo/coverage/", import.meta.url);
 const coverageBaseCss = new URL("base.css", coverageTarget);
 const coverageSummary = new URL("coverage-summary.json", coverageSource);
+const pagesSummary = new URL("coverage-summary.json", coverageTarget);
+const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const coverageBadgesTarget = new URL("../dist-demo/badges/", import.meta.url);
 const coverageBadgeTarget = new URL("coverage.json", coverageBadgesTarget);
 const coverageTargetPath = fileURLToPath(coverageTarget);
@@ -62,8 +64,22 @@ function coverageColor(percentage) {
   return "red";
 }
 
-async function writeCoverageBadge() {
+async function writeCoverageSummary() {
   const summary = JSON.parse(await readFile(coverageSummary, "utf8"));
+  const portable = { total: summary.total };
+  for (const [file, metrics] of Object.entries(summary)) {
+    if (file === "total") continue;
+    const relative = path.relative(repositoryRoot, path.resolve(repositoryRoot, file));
+    if (!relative || path.isAbsolute(relative) || relative === ".." || relative.startsWith(`..${path.sep}`)) {
+      throw new Error("Coverage summary contains a path outside the repository.");
+    }
+    portable[relative.split(path.sep).join("/")] = metrics;
+  }
+  await writeFile(pagesSummary, `${JSON.stringify(portable, null, 2)}\n`, "utf8");
+  return summary;
+}
+
+async function writeCoverageBadge(summary) {
   const linesPercentage = summary?.total?.lines?.pct;
 
   if (typeof linesPercentage !== "number" || !Number.isFinite(linesPercentage) || linesPercentage < 0 || linesPercentage > 100) {
@@ -139,7 +155,10 @@ try {
 }
 
 await mkdir(coverageTarget, { recursive: true });
-await cp(coverageSource, coverageTarget, { recursive: true });
+await cp(coverageSource, coverageTarget, {
+  recursive: true,
+  filter: (source) => path.basename(source) !== "coverage-summary.json"
+});
 await stat(coverageBaseCss);
 await appendFile(coverageBaseCss, responsiveCoverageCss);
 
@@ -147,4 +166,4 @@ for (const htmlFile of await findHtmlFiles(coverageTargetPath)) {
   await addPageMetadata(htmlFile);
 }
 
-await writeCoverageBadge();
+await writeCoverageBadge(await writeCoverageSummary());

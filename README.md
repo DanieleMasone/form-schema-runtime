@@ -94,6 +94,7 @@ The library renders native controls into a caller-provided container. Schema tex
 Use Node 24 LTS (24.15 or newer for the Angular example) and the npm version declared in `packageManager`.
 
 ```bash
+node scripts/npm-registry.mjs
 npm ci
 npm run typecheck
 npm run lint

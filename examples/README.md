@@ -47,7 +47,7 @@ npm run test:examples
 
 ## Run An Example
 
-Run commands inside one example directory:
+From the repository root, run `node scripts/npm-registry.mjs` before installing. Follow the [public npm registry instructions](../docs/release-process.md#public-npm-registry) to isolate the npm configuration when running commands inside an example directory.
 
 ```bash
 npm ci

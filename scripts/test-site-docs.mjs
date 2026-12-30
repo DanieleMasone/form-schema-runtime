@@ -9,6 +9,7 @@ const docsNavigationSource = path.join(repositoryRoot, "site-docs", "navigation.
 const faviconTarget = path.join(repositoryRoot, "dist-demo", "favicon.svg");
 const readmePath = path.join(repositoryRoot, "README.md");
 const coverageSummaryPath = path.join(repositoryRoot, "coverage", "coverage-summary.json");
+const pagesSummaryPath = path.join(repositoryRoot, "dist-demo", "coverage", "coverage-summary.json");
 const coverageBadgePath = path.join(repositoryRoot, "dist-demo", "badges", "coverage.json");
 const coverageEndpointUrl = "https://danielemasone.github.io/form-schema-runtime/badges/coverage.json";
 const coverageBadgeUrl = `https://img.shields.io/endpoint?url=${encodeURIComponent(coverageEndpointUrl)}`;
@@ -138,6 +139,13 @@ function verifyCoverageBadge() {
   }
 
   const summary = JSON.parse(readFileSync(coverageSummaryPath, "utf8"));
+  const published = JSON.parse(readFileSync(pagesSummaryPath, "utf8"));
+  assert(Object.keys(published).length === Object.keys(summary).length, "Pages coverage must retain every entry.");
+  for (const [file, metrics] of Object.entries(summary)) {
+    const key = file === "total" ? file : path.relative(repositoryRoot, path.resolve(repositoryRoot, file)).split(path.sep).join("/");
+    assert(key === "total" || key.startsWith("src/"), "Pages coverage must use repository-relative source paths.");
+    assert(JSON.stringify(published[key]) === JSON.stringify(metrics), "Pages coverage must preserve source metrics.");
+  }
   const badge = JSON.parse(readFileSync(coverageBadgePath, "utf8"));
   const linesPercentage = summary?.total?.lines?.pct;
 

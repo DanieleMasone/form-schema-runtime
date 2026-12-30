@@ -159,15 +159,15 @@ npm run verify:release -- --tag v<package-version> --check-published
 npm pack --dry-run
 ```
 
+5. Commit the source changes.
+6. Do not commit `dist/`, `dist-demo/`, `coverage/`, `playwright-report/`, `test-results/`, temporary consumer projects, or `*.tgz`.
+7. Push to `main`.
+
 ### Public npm Registry
 
 Keep the existing local `.npmrc` with `registry=https://registry.npmjs.org/`, `strict-ssl=true`, and `userconfig=/dev/null` on POSIX. Use the Windows null device (`NUL`) for `userconfig` on Windows. For direct npm commands from an example or temporary directory, pass the same settings explicitly with `--registry=https://registry.npmjs.org/ --strict-ssl=true --userconfig=/dev/null --replace-registry-host=never`, using the Windows null device where applicable. Environment variables can override project settings. Check the effective values in the directory where npm will run with `npm config get registry strict-ssl userconfig replace-registry-host`. Keep scoped registry overrides out of the effective configuration.
 
 CI and release verification check all four lockfiles before `npm ci`. The example builder and tarball consumer repeat the check and pass the public registry settings to child processes. If validation fails, inspect the indicated lockfile locally. Compare the locked package version, tarball URL, and integrity against public npm metadata. Preserve versions and dependency relationships while correcting the resolution, then verify with `npm ci`. A registry setting alone cannot repair an existing non-public URL in a lockfile.
-
-5. Commit the source changes.
-6. Do not commit `dist/`, `dist-demo/`, `coverage/`, `playwright-report/`, `test-results/`, temporary consumer projects, or `*.tgz`.
-7. Push to `main`.
 
 ## Creating a GitHub Release
 
@@ -187,7 +187,7 @@ The workflow:
 
 1. checks out the repository
 2. sets up Node 24 and the npm registry
-3. verifies tag/version/package metadata using the release tag supplied as a quoted environment value
+3. checks all four lockfiles and verifies tag/version/package metadata using the release tag supplied as a quoted environment value
 4. installs with `npm ci`
 5. runs typecheck
 6. runs lint
@@ -294,6 +294,8 @@ Never commit:
 CI verifies pushes to `main` and pull requests. It checks install, typecheck, lint, the complete Pages build, generated HTML docs, framework examples, the packed library and Playwright. Pages deployment uses the artifact from the successful verification job on pushes to `main`.
 
 The unit suite runs once in CI via `npm run test:coverage`. The global floors in `vitest.config.ts` are 94% statements, 89% branches, 93% functions and 95% lines. Coverage fails if any floor is missed. Use the HTML report to identify lost coverage. Review coverage changes against the behavior under test before adjusting a floor. `npm test` remains available for quick local runs.
+
+The Pages build publishes the coverage summary with repository-relative source paths. The documentation check compares its metrics with the local Vitest report and verifies the Lines badge.
 
 Both workflows use pinned action commits, bounded jobs and checkout without persisted Git credentials. The maintainer reviews action updates manually. npm publishing requires the existing npm Trusted Publisher for `release.yml`, and GitHub Pages must use GitHub Actions as its deployment source.
 

@@ -85,6 +85,28 @@ describe("createForm public API", () => {
     form.destroy();
   });
 
+  it("keeps state, validation and listener cleanup independent across mounted forms", () => {
+    const first = document.createElement("div");
+    const second = document.createElement("div");
+    const firstForm = createForm({ container: first, schema, classPrefix: "first" });
+    const secondForm = createForm({ container: second, schema, classPrefix: "second" });
+
+    firstForm.setValues({ name: "Grace", accountType: "enterprise" });
+    expect(firstForm.validate()).toBe(false);
+    expect(first.querySelector("#first-public-api-company")).not.toBeNull();
+    expect(second.querySelector("#second-public-api-company")).toBeNull();
+    expect(second.querySelector('[aria-invalid="true"]')).toBeNull();
+    expect(secondForm.getValues().name).toBe("Ada");
+
+    firstForm.destroy();
+    expect(first.childElementCount).toBe(0);
+    const control = input(second, "#second-public-api-name");
+    control.value = "Lin";
+    control.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(secondForm.getValues().name).toBe("Lin");
+    secondForm.destroy();
+  });
+
   it("submits valid values and passes current state to callbacks", () => {
     const container = document.createElement("div");
     const onSubmit = vi.fn();
